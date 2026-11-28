@@ -72,7 +72,7 @@ kbd { font-family: G11B; background: #fbeed7; border: 2px solid #c8b59b; padding
 fetch('https://api.github.com/repos/triggerbox99-lab/my-deskmate-download/releases/latest')
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(rel => {
-    const zip = (rel.assets || []).find(a => a.name.endsWith('.zip'));
+    const zip = (rel.assets || []).find(a => a.name.startsWith('MyDeskmate') && a.name.endsWith('.zip'));
     if (zip) document.getElementById('dl').href = zip.browser_download_url;
     const d = new Date(rel.published_at);
     const mb = zip ? ' · ' + Math.round(zip.size / 1048576) + 'MB' : '';
