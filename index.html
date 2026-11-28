@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마이 데스크메이트 받기</title>
+<link rel="icon" href="img/coin_paw16.png">
+<style>
+@font-face { font-family: G9; src: url(fonts/Galmuri9.woff2); }
+@font-face { font-family: G11B; src: url(fonts/Galmuri11-Bold.woff2); }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #fde5cd; color: #5a3323; font-family: G9, sans-serif; font-size: 18px; line-height: 1.5;
+  image-rendering: pixelated; -webkit-font-smoothing: none; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+b, h1, h2 { font-family: G11B; font-weight: normal; }
+main { width: min(560px, 92vw); margin: 48px 0 140px; display: flex; flex-direction: column; gap: 22px; }
+.pp { border-style: solid; border-width: 18px; border-image: url(img/panel.png) 6 fill stretch; padding: 6px 10px; }
+h1 { font-size: 34px; margin: 0; color: #dd6a2f; text-align: center; letter-spacing: 1px; }
+.sub { text-align: center; margin: 4px 0 0; color: #bc847b; }
+.hero { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.sit { width: 144px; height: 144px; }
+.dl { font-family: G11B; font-size: 24px; color: #fbeed7; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  border-style: solid; border-width: 12px; border-image: url(img/btn_on.png) 4 fill stretch; padding: 2px 18px; }
+.dl:hover { transform: translateY(-3px); }
+.dl:active { transform: translateY(2px); }
+.dl img { width: 32px; height: 32px; }
+.ver { color: #bc847b; font-size: 15px; text-align: center; }
+h2 { font-size: 20px; margin: 0 0 6px; color: #dd6a2f; }
+ol { margin: 0; padding-left: 24px; }
+li { margin: 4px 0; }
+.note { font-size: 15px; color: #bc847b; }
+kbd { font-family: G11B; background: #fbeed7; border: 2px solid #c8b59b; padding: 0 4px; }
+.old a { color: #bc847b; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; background: #2d2a3a; }
+.walk { position: fixed; bottom: 36px; width: 144px; height: 144px; background: url(img/cat_walk.png) 0 0 / 1152px 144px;
+  animation: legs .8s steps(8) infinite, stroll 22s linear infinite; }
+@keyframes legs { to { background-position: -1152px 0; } }
+@keyframes stroll { from { left: -150px; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .walk { animation: none; left: 20px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="pp hero">
+    <img class="sit" src="img/cat_sit.png" alt="">
+    <div>
+      <h1>마이 데스크메이트</h1>
+      <p class="sub">작업표시줄 위에서 친구들과 같이 키우는 고양이</p>
+    </div>
+    <a class="dl" id="dl" href="https://github.com/triggerbox99-lab/my-deskmate-download/releases/latest">
+      <img src="img/paw.png" alt="">받기 (Windows)</a>
+    <div class="ver" id="ver">최신 버전을 불러오는 중…</div>
+  </div>
+
+  <div class="pp">
+    <h2>설치 방법</h2>
+    <ol>
+      <li>위 버튼으로 zip 파일을 받아요.</li>
+      <li>zip을 오른쪽 클릭 → <b>압축 풀기</b>. 바탕화면 같은 아무 곳이나 괜찮아요.</li>
+      <li>폴더 안의 <b>MyDeskmate.exe</b>를 더블클릭.</li>
+      <li>파란 "Windows의 PC 보호" 창이 뜨면 <b>추가 정보</b> → <b>실행</b>을 눌러요.</li>
+    </ol>
+    <p class="note">끄기: 작업표시줄 오른쪽 <kbd>^</kbd> 안의 고양이 아이콘 우클릭 → 종료<br>
+    새 버전이 나오면 새 zip을 받아 같은 방법으로 실행하면 돼요. 키보드는 누른 횟수만 세고, 무엇을 쳤는지는 저장하지 않아요.</p>
+  </div>
+
+  <div class="ver old"><a href="https://github.com/triggerbox99-lab/my-deskmate-download/releases">지난 버전 모두 보기</a></div>
+</main>
+<div class="walk" aria-hidden="true"></div>
+<div class="bar"></div>
+<script>
+fetch('https://api.github.com/repos/triggerbox99-lab/my-deskmate-download/releases/latest')
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(rel => {
+    const zip = (rel.assets || []).find(a => a.name.endsWith('.zip'));
+    if (zip) document.getElementById('dl').href = zip.browser_download_url;
+    const d = new Date(rel.published_at);
+    const mb = zip ? ' · ' + Math.round(zip.size / 1048576) + 'MB' : '';
+    document.getElementById('ver').textContent = rel.tag_name + ' · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + mb;
+  })
+  .catch(() => { document.getElementById('ver').textContent = '버튼을 누르면 최신 버전 페이지로 가요'; });
+</script>
+</body>
+</html>
